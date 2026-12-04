@@ -43,12 +43,12 @@ document.addEventListener("DOMContentLoaded", () => {
     { bg: "#fde7e7", text: "#8b2f2f" }
   ];
 
-  // ================= 會員登入狀態管理（手機號碼 + 密碼） =================
+  // ================= 會員登入狀態管理（sessionStorage 暫存，不永久存取） =================
   let authMode = "login";
-  let currentUser = JSON.parse(localStorage.getItem("cc_member_user") || "null");
+  let currentUser = JSON.parse(sessionStorage.getItem("cc_member_user") || "null");
 
   if (currentUser && !currentUser.phone) {
-    localStorage.removeItem("cc_member_user");
+    sessionStorage.removeItem("cc_member_user");
     currentUser = null;
   }
 
@@ -109,7 +109,7 @@ document.addEventListener("DOMContentLoaded", () => {
           email: json.user.email || "",
           password
         };
-        localStorage.setItem("cc_member_user", JSON.stringify(currentUser));
+        sessionStorage.setItem("cc_member_user", JSON.stringify(currentUser));
         sessionStorage.removeItem(`cc_dash_${currentUser.phone}`);
         enterMemberCenter();
       } else {
@@ -127,7 +127,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   window.logoutMember = () => {
     try {
-      localStorage.removeItem("cc_member_user");
       sessionStorage.clear();
     } catch (e) {}
     currentUser = null;
