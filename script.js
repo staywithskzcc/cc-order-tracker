@@ -3,7 +3,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const GAS_URL = "https://script.google.com/macros/s/AKfycbzeeiFWUqsEeMqQTIkyWmP-bus1d8xT4hw7PDps_IqXhdm1xwszolswescEV4ZB5aE6qg/exec";
 
   // ⚠️ 請確認下方引號內為你固定的「7-11 賣貨便賣場網址」
-  const MYSHIP_URL = "https://myship.7-11.com.tw/general/detail/請貼上你的賣貨便賣場代碼";
+  const MYSHIP_URL = "https://myship.7-11.com.tw/general/detail/GM2605189506557";
 
   const SUMMARY_SHEET = "總團務狀態";
   const FAQ_SHEET = "FAQ&注意事項";
