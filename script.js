@@ -243,7 +243,7 @@ document.addEventListener("DOMContentLoaded", () => {
       : "";
 
     const myshipBtn = (!isShipped && r.canMyshipOrder && MYSHIP_URL && !MYSHIP_URL.includes("請貼上"))
-      ? `<a href="${MYSHIP_URL}" target="_blank" class="button" style="display:block; text-align:center; text-decoration:none; background:#D1606A; margin-top:12px;">🛒 前往賣貨便賣場找自己名字下單</a>`
+      ? `<a href="${MYSHIP_URL}" target="_blank" class="button" style="display:block; text-align:center; text-decoration:none; background:#D1606A; margin-top:12px;">🛒 前往賣貨便賣場</a>`
       : "";
 
     return `
