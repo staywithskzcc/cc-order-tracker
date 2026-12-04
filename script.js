@@ -1,6 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
   const SPREADSHEET_ID = "1tdpM1QqVYRb9mFNOSG2Ef8GeKVDlfQ-WaHNTQVpmkzI";
-  const GAS_URL = "https://script.google.com/macros/s/AKfycbwnHc1U2AZ4ttfR3JThMhUHvc-2hGuA0u_Y742y7Tte2TYcVEaFrKcnYKWphDm2PG5TUg/exec";
+  const GAS_URL = "https://script.google.com/macros/s/AKfycbzeeiFWUqsEeMqQTIkyWmP-bus1d8xT4hw7PDps_IqXhdm1xwszolswescEV4ZB5aE6qg/exec";
 
   // ⚠️ 請確認下方引號內為你固定的「7-11 賣貨便賣場網址」
   const MYSHIP_URL = "https://myship.7-11.com.tw/general/detail/GM2605189506557";
