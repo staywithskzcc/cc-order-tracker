@@ -1,6 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
   const SPREADSHEET_ID = "1tdpM1QqVYRb9mFNOSG2Ef8GeKVDlfQ-WaHNTQVpmkzI";
-  const GAS_URL = "https://script.google.com/macros/s/AKfycbwnHc1U2AZ4ttfR3JThMhUHvc-2hGuA0u_Y742y7Tte2TYcVEaFrKcnYKWphDm2PG5TUg/exec";
+  const GAS_URL = "https://script.google.com/macros/s/AKfycbzeeiFWUqsEeMqQTIkyWmP-bus1d8xT4hw7PDps_IqXhdm1xwszolswescEV4ZB5aE6qg/exec";
 
   // ⚠️ 請確認下方引號內為你固定的「7-11 賣貨便賣場網址」
   const MYSHIP_URL = "https://myship.7-11.com.tw/general/detail/GM2605189506557";
@@ -126,10 +126,36 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   window.logoutMember = () => {
-    localStorage.removeItem("cc_member_user");
-    sessionStorage.clear();
+    try {
+      localStorage.removeItem("cc_member_user");
+      sessionStorage.clear();
+    } catch (e) {}
     currentUser = null;
-    location.reload();
+
+    const sideNavEl = document.getElementById("side-nav");
+    const menuToggleEl = document.getElementById("menu-toggle");
+    const menuOverlayEl = document.getElementById("menu-overlay");
+    if (sideNavEl) sideNavEl.classList.remove("open");
+    if (menuToggleEl) menuToggleEl.classList.remove("open");
+    if (menuOverlayEl) menuOverlayEl.classList.remove("show");
+
+    const authFormEl = document.getElementById("auth-form");
+    if (authFormEl) authFormEl.reset();
+    if (typeof window.switchAuthMode === "function") {
+      window.switchAuthMode("login");
+    }
+
+    const authScreen = document.getElementById("auth-screen");
+    if (authScreen) {
+      authScreen.style.display = "flex";
+    }
+
+    const prepContainer = document.getElementById("preparing-list");
+    const shipContainer = document.getElementById("shipped-list");
+    if (prepContainer) prepContainer.innerHTML = "";
+    if (shipContainer) shipContainer.innerHTML = "";
+
+    window.location.replace(window.location.href.split("#")[0]);
   };
 
   function enterMemberCenter() {
