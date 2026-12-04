@@ -1,6 +1,10 @@
 /* ==========================================
-   1. 基礎設定與字體
+   1. 基礎設定與字體 (手機＋電腦友善 RWD)
    ========================================== */
+* {
+  box-sizing: border-box;
+}
+
 body {
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
   background: #faf9f7;
@@ -11,23 +15,23 @@ body {
 }
 
 .container {
-  max-width: 580px;
+  max-width: 760px;
   margin: 0 auto;
 }
 
 h1 {
   text-align: center;
   color: #76a5c2;
-  margin-top: 45px;
-  margin-bottom: 4px;
-  font-size: 24px;
+  margin-top: 40px;
+  margin-bottom: 6px;
+  font-size: 26px;
 }
 
 .subtitle {
   text-align: center;
-  font-size: 13px;
+  font-size: 14px;
   color: #777;
-  margin-bottom: 20px;
+  margin-bottom: 22px;
 }
 
 /* ==========================================
@@ -55,35 +59,23 @@ h1 {
   transition: all 0.3s ease;
 }
 
-.menu-toggle.open span:nth-child(1) {
-  transform: translateY(9.5px) rotate(45deg);
-}
-
-.menu-toggle.open span:nth-child(2) {
-  opacity: 0;
-}
-
-.menu-toggle.open span:nth-child(3) {
-  transform: translateY(-9.5px) rotate(-45deg);
-}
+.menu-toggle.open span:nth-child(1) { transform: translateY(9.5px) rotate(45deg); }
+.menu-toggle.open span:nth-child(2) { opacity: 0; }
+.menu-toggle.open span:nth-child(3) { transform: translateY(-9.5px) rotate(-45deg); }
 
 .side-nav {
   position: fixed;
-  top: 0;
-  left: -280px;
-  width: 260px;
-  height: 100%;
+  top: 0; left: -280px;
+  width: 260px; height: 100%;
   background: #ffffff;
   z-index: 1000;
   box-shadow: 4px 0 15px rgba(0, 0, 0, 0.1);
   transition: all 0.3s ease;
   padding: 20px;
-  box-sizing: border-box;
+  overflow-y: auto;
 }
 
-.side-nav.open {
-  left: 0;
-}
+.side-nav.open { left: 0; }
 
 .side-nav-header {
   font-weight: 700;
@@ -94,11 +86,7 @@ h1 {
   border-bottom: 1px solid #eee;
 }
 
-.tabs {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
+.tabs { display: flex; flex-direction: column; gap: 10px; }
 
 .tab-btn {
   border: none;
@@ -120,30 +108,20 @@ h1 {
 
 .menu-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  top: 0; left: 0; width: 100%; height: 100%;
   background: rgba(0, 0, 0, 0.4);
   z-index: 999;
   display: none;
   backdrop-filter: blur(2px);
 }
 
-.menu-overlay.show {
-  display: block;
-}
+.menu-overlay.show { display: block; }
 
 /* ==========================================
    3. 頁面內容與卡片
    ========================================== */
-.page {
-  display: none;
-}
-
-.page.active {
-  display: block;
-}
+.page { display: none; }
+.page.active { display: block; }
 
 .section-title {
   font-size: 17px;
@@ -155,7 +133,7 @@ h1 {
 
 .card {
   background: #ffffff;
-  padding: 16px 18px;
+  padding: 18px 20px;
   margin-top: 12px;
   border-radius: 14px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
@@ -169,26 +147,24 @@ h1 {
   box-shadow: 0 5px 16px rgba(242, 176, 130, 0.25);
 }
 
-.label-main {
-  font-size: 16px;
-  font-weight: 700;
-  color: #d07a45;
-  display: block;
+.greeting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-.label {
-  font-weight: 600;
-  color: #557a8a;
-}
+.label-main { font-size: 17px; font-weight: 700; color: #d07a45; display: block; }
+.label { font-weight: 600; color: #557a8a; font-size: 14px; }
 
 .input-box {
   width: 100%;
   padding: 12px;
   border-radius: 10px;
   border: 1px solid #ddd;
-  margin-bottom: 10px;
-  box-sizing: border-box;
-  font-size: 14px;
+  margin-bottom: 12px;
+  font-size: 16px;
 }
 
 .select-beautify {
@@ -202,14 +178,11 @@ h1 {
   transition: all 0.2s;
 }
 
-.select-beautify:hover {
-  border-color: #76a5c2;
-  background-color: #f7fbff;
-}
+.select-beautify:hover { border-color: #76a5c2; background-color: #f7fbff; }
 
 .button {
   width: 100%;
-  padding: 12px;
+  padding: 13px;
   background: #76a5c2;
   border: none;
   border-radius: 10px;
@@ -220,9 +193,7 @@ h1 {
   transition: background 0.2s;
 }
 
-.button:hover {
-  background: #6c9bb8;
-}
+.button:hover { background: #6c9bb8; }
 
 .no-data {
   text-align: center;
@@ -233,7 +204,7 @@ h1 {
 }
 
 /* ==========================================
-   4. 表格相關 (置中優化)
+   4. 表格相關
    ========================================== */
 .table-wrapper {
   margin-top: 10px;
@@ -243,43 +214,21 @@ h1 {
   padding: 10px;
   overflow-x: auto;
   width: 100%;
-  box-sizing: border-box;
 }
 
-.order-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
-  margin: 0 auto;
-}
-
-/* ✅ 強制所有標題與內容文字置中 */
-.order-table th,
-.order-table td {
+.order-table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 0 auto; }
+.order-table th, .order-table td {
   padding: 12px 8px;
   border-bottom: 1px solid #eee;
   text-align: center !important;
   white-space: nowrap;
   vertical-align: middle;
 }
+.order-table td:last-child { white-space: normal !important; word-break: break-word; min-width: 120px; max-width: 240px; }
+.order-table th { background: #f3f6f9; color: #557a8a; font-weight: 700; }
 
-/* ✅ 讓對帳表最後一欄（備註欄）允許換行，解決長備註顯示不出的問題 */
-.order-table td:last-child {
-  white-space: normal !important;
-  word-break: break-word;
-  min-width: 120px;
-  max-width: 200px;
-}
-
-.order-table th {
-  background: #f3f6f9;
-  color: #557a8a;
-  font-weight: 700;
-}
-
-/* ✅ 修正標籤 (Chip) 置中且不碰觸隔壁 */
 .chip {
-  padding: 4px 12px;
+  padding: 5px 13px;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 700;
@@ -287,286 +236,191 @@ h1 {
   border: 1px solid rgba(0, 0, 0, 0.05);
   white-space: nowrap;
   justify-content: center;
-  margin: 4px;
+  margin: 3px;
 }
 
-/* 通路表格 Sticky 邏輯與寬度優化 */
-.channel-table {
-  table-layout: auto;
-  width: max-content;
-  min-width: 100%;
-}
-
-.channel-table th,
-.channel-table td {
-  min-width: 100px;
-  padding: 12px 10px;
-}
-
-.channel-table th:first-child,
-.channel-table td:first-child {
-  position: sticky;
-  left: 0;
-  background: #fff;
-  z-index: 2;
-  width: 90px;
-  min-width: 90px;
-  text-align: center !important;
+.channel-table { table-layout: auto; width: max-content; min-width: 100%; }
+.channel-table th, .channel-table td { min-width: 100px; padding: 12px 10px; }
+.channel-table th:first-child, .channel-table td:first-child {
+  position: sticky; left: 0; background: #fff; z-index: 2;
+  width: 90px; min-width: 90px; text-align: center !important;
   box-shadow: 2px 0 5px rgba(0, 0, 0, 0.05);
 }
-
-.channel-table th:first-child {
-  background: #f3f6f9;
-  z-index: 3;
-}
+.channel-table th:first-child { background: #f3f6f9; z-index: 3; }
 
 /* ==========================================
    5. 總團務進度與 FAQ
    ========================================== */
-.status {
-  font-size: 16px;
-  font-weight: 700;
-  color: #345e7b;
-  margin-bottom: 8px;
-}
-
-.summary-link {
-  color: #76a5c2;
-  text-decoration: none;
-  font-weight: 700;
-  border-bottom: 1.5px dotted #76a5c2;
-}
-
-.sub-sep {
-  border: none;
-  border-top: 1px dashed #eee;
-  margin: 12px 0;
-}
-
-.faq-category-header {
-  display: inline-flex;
-  padding: 6px 14px;
-  border-radius: 999px;
-  font-size: 15px;
-  font-weight: 700;
-  margin: 15px 0 10px;
-}
-
-.faq-item {
-  background: #ffffff;
-  padding: 12px;
-  border-radius: 10px;
-  border: 1px solid #eee;
-  margin-bottom: 8px;
-  cursor: pointer;
-}
-
-.faq-item summary {
-  list-style: none;
-  display: flex;
-  justify-content: space-between;
-  font-weight: 600;
-  font-size: 16px;
-  color: #557a8a;
-}
-
-.faq-arrow {
-  color: #9aa6b2;
-  transition: transform 0.2s ease;
-}
-
-details[open] .faq-arrow {
-  transform: rotate(90deg);
-}
-
-.faq-answer {
-  margin-top: 10px;
-  font-size: 13px;
-  color: #555;
-  line-height: 1.6;
-}
+.status { font-size: 16px; font-weight: 700; color: #345e7b; margin-bottom: 8px; }
+.summary-link { color: #76a5c2; text-decoration: none; font-weight: 700; border-bottom: 1.5px dotted #76a5c2; }
+.sub-sep { border: none; border-top: 1px dashed #eee; margin: 12px 0; }
+.faq-category-header { display: inline-flex; padding: 6px 14px; border-radius: 999px; font-size: 15px; font-weight: 700; margin: 15px 0 10px; }
+.faq-item { background: #ffffff; padding: 12px; border-radius: 10px; border: 1px solid #eee; margin-bottom: 8px; cursor: pointer; }
+.faq-item summary { list-style: none; display: flex; justify-content: space-between; font-weight: 600; font-size: 16px; color: #557a8a; }
+.faq-arrow { color: #9aa6b2; transition: transform 0.2s ease; }
+details[open] .faq-arrow { transform: rotate(90deg); }
+.faq-answer { margin-top: 10px; font-size: 14px; color: #555; line-height: 1.6; }
 
 /* ==========================================
-   6. 我要下單與數量控制
+   6. 我要下單與數量控制 (電腦3欄 / 手機2欄)
    ========================================== */
-.product-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-top: 15px;
-}
-
+.product-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 15px; }
 .product-card {
-  background: #ffffff;
-  border-radius: 15px;
-  padding: 12px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
-  text-align: center;
-  cursor: pointer;
-  transition: transform 0.2s;
+  background: #ffffff; border-radius: 15px; padding: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05); text-align: center; cursor: pointer; transition: transform 0.2s;
 }
+.product-card:hover { transform: translateY(-2px); }
+.product-card img { width: 100%; aspect-ratio: 1/1; object-fit: cover; border-radius: 10px; }
+.p-category { font-weight: 700; font-size: 14px; color: #557a8a; margin-top: 8px; }
+.p-price { color: #d07a45; font-weight: 600; }
 
-.product-card img {
-  width: 100%;
-  aspect-ratio: 1/1;
-  object-fit: cover;
-  border-radius: 10px;
-}
-
-.p-category {
-  font-weight: 700;
-  font-size: 14px;
-  color: #557a8a;
-  margin-top: 8px;
-}
-
-.p-price {
-  color: #d07a45;
-  font-weight: 600;
-}
-
-.qty-control {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 8px;
-  justify-content: center;
-}
-
-.qty-control button {
-  width: 40px;
-  height: 40px;
-  border-radius: 8px;
-  border: 1px solid #ddd;
-  background: #fff;
-  cursor: pointer;
-  font-size: 20px;
-  color: #76a5c2;
-}
-
-.qty-control input::-webkit-outer-spin-button,
-.qty-control input::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-.qty-control input[type=number] {
-  -moz-appearance: textfield;
-  width: 60px;
-  text-align: center;
-  font-weight: bold;
-  border: 1px solid #eee;
-  padding: 8px;
-  border-radius: 8px;
-}
+.qty-control { display: flex; align-items: center; gap: 10px; margin-top: 8px; justify-content: center; }
+.qty-control button { width: 40px; height: 40px; border-radius: 8px; border: 1px solid #ddd; background: #fff; cursor: pointer; font-size: 20px; color: #76a5c2; }
+.qty-control input::-webkit-outer-spin-button, .qty-control input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.qty-control input[type=number] { -moz-appearance: textfield; width: 60px; text-align: center; font-weight: bold; border: 1px solid #eee; padding: 8px; border-radius: 8px; font-size: 16px; }
 
 #cart-float-btn {
-  position: fixed;
-  bottom: 25px;
-  right: 25px;
-  background: #76a5c2;
-  color: #fff;
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-  cursor: pointer;
-  font-weight: bold;
-  z-index: 99;
-  font-size: 18px;
+  position: fixed; bottom: 25px; right: 25px;
+  background: #76a5c2; color: #fff; width: 60px; height: 60px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2); cursor: pointer; font-weight: bold; z-index: 99; font-size: 18px;
 }
 
 /* ==========================================
    7. 彈窗 Modal 樣式
    ========================================== */
 .modal {
-  display: none;
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.6);
-  z-index: 1000;
-  backdrop-filter: blur(4px);
+  display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.6); z-index: 1000; backdrop-filter: blur(4px);
 }
-
 .modal-content {
-  background: #ffffff;
-  width: 90%;
-  max-width: 420px;
-  margin: 45px auto;
-  padding: 25px;
-  border-radius: 25px;
-  max-height: 85vh;
-  overflow-y: auto;
+  background: #ffffff; width: 92%; max-width: 440px; margin: 40px auto;
+  padding: 25px; border-radius: 25px; max-height: 85vh; overflow-y: auto;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
 }
-
-.total-price-text {
-  text-align: right;
-  font-size: 18px;
-  font-weight: 800;
-  color: #d07a45;
-}
+.total-price-text { text-align: right; font-size: 18px; font-weight: 800; color: #d07a45; }
 
 /* ==========================================
    8. 原始 Chip 顏色設定
    ========================================== */
-.chip-green {
-  background: #e7f4ea;
-  color: #2f6b3d;
-}
+.chip-green { background: #e7f4ea; color: #2f6b3d; }
+.chip-red { background: #fde7e7; color: #8b2f2f; }
+.chip-purple { background: #efe7fb; color: #5a3a8b; }
+.chip-gray { background: #eef1f4; color: #4f5b66; }
+.chip-blue { background: #e3f0fb; color: #345e7b; }
+.chip-yellow { background: #fdecc8; color: #8a6a00; }
+.chip-orange { background: #fde5d3; color: #9a3412; }
+.small { font-size: 12px; color: #999; }
 
-.chip-red {
-  background: #fde7e7;
-  color: #8b2f2f;
+/* ==========================================
+   9. 會員登入遮罩與訂單明細卡片樣式
+   ========================================== */
+.auth-overlay {
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: #faf9f7;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow-y: auto;
 }
-
-.chip-purple {
-  background: #efe7fb;
-  color: #5a3a8b;
+.auth-card {
+  width: 100%; max-width: 420px;
+  background: #FFF5F5; border-radius: 20px;
+  overflow: hidden; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  margin: auto;
 }
-
-.chip-gray {
-  background: #eef1f4;
-  color: #4f5b66;
+.auth-header {
+  background: #7DACC6; color: #ffffff;
+  font-size: 20px; font-weight: 800; padding: 20px; text-align: center;
 }
-
-.chip-blue {
-  background: #e3f0fb;
-  color: #345e7b;
+.auth-body { padding: 22px; }
+.auth-tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+.auth-tab-btn {
+  flex: 1; padding: 11px; border: none; border-radius: 10px;
+  background: #ffffff; color: #8E7366; font-weight: 700; font-size: 15px; cursor: pointer;
 }
-
-.chip-yellow {
-  background: #fdecc8;
-  color: #8a6a00;
+.auth-tab-btn.active { background: #D1606A; color: #ffffff; }
+.sub-refresh-btn {
+  background: #76a5c2; color: #fff; border: none;
+  padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer;
 }
-
-.chip-orange {
-  background: #fde5d3;
-  color: #9a3412;
+.member-subtabs { display: flex; gap: 10px; margin-top: 18px; margin-bottom: 12px; }
+.msub-btn {
+  flex: 1; padding: 12px 8px; border-radius: 12px;
+  border: 2px solid #e3f0fb; background: #ffffff; color: #557a8a;
+  font-weight: 700; font-size: 14px; cursor: pointer; transition: all 0.2s;
 }
+.msub-btn.active { background: #76a5c2; color: #ffffff; border-color: #76a5c2; }
 
-.small {
+.order-detail-card {
+  background: #FFF5F5; border: 1.5px solid #f0dada;
+  border-radius: 16px; overflow: hidden; margin-top: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+.od-header {
+  background: #7DACC6; color: #ffffff; padding: 13px 16px;
+  font-weight: 700; font-size: 15px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+}
+.od-header.shipped { background: #8E7366; }
+.od-status-pill {
+  background: rgba(255, 255, 255, 0.22);
+  padding: 3px 10px;
+  border-radius: 999px;
   font-size: 12px;
-  color: #999;
+  white-space: nowrap;
+}
+.od-body { padding: 14px 16px; }
+.od-chips-row { display: flex; flex-wrap: wrap; gap: 4px; }
+
+.od-items-box {
+  background: #ffffff; border-radius: 10px; padding: 12px 14px;
+  margin-top: 10px; border: 1px solid #eedede;
+}
+.od-item-row { font-size: 14px; color: #5a463d; padding: 5px 0; border-bottom: 1px dashed #f3e8e8; }
+.od-item-row:last-of-type { border-bottom: none; }
+.od-card-badge { margin-top: 8px; font-size: 13px; font-weight: 700; color: #D1606A; }
+
+/* 明細框底部的訂單總金額結算列 */
+.od-total-footer {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1.5px dashed #e6d3d3;
+  text-align: right;
+}
+.od-total-main {
+  font-size: 14px;
+  font-weight: 700;
+  color: #8E7366;
+}
+.od-total-main span {
+  font-size: 18px;
+  font-weight: 800;
+  color: #D1606A;
+  margin-left: 4px;
+}
+.od-total-unpaid {
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #d97706;
 }
 
-/* 手機版微調 */
-@media (max-width: 600px) {
-  body {
-    padding: 14px;
-  }
+.od-note-box {
+  margin-top: 10px; background: #fdecec; color: #991b1b;
+  padding: 9px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; line-height: 1.5;
+}
 
-  .card {
-    padding: 14px 15px;
-  }
-
-  h1 {
-    margin-top: 50px;
-  }
+/* ==========================================
+   10. 手機版 RWD 專屬微調
+   ========================================== */
+@media (max-width: 640px) {
+  body { padding: 14px; }
+  h1 { margin-top: 48px; font-size: 22px; }
+  .card { padding: 14px 15px; }
+  .product-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .msub-btn { font-size: 13px; padding: 10px 6px; }
+  .auth-overlay { align-items: flex-start; padding-top: 24px; }
 }
