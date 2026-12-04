@@ -2,8 +2,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const SPREADSHEET_ID = "1tdpM1QqVYRb9mFNOSG2Ef8GeKVDlfQ-WaHNTQVpmkzI";
   const GAS_URL = "https://script.google.com/macros/s/AKfycbzeeiFWUqsEeMqQTIkyWmP-bus1d8xT4hw7PDps_IqXhdm1xwszolswescEV4ZB5aE6qg/exec";
 
+  // ⚠️ 請確認下方引號內為你固定的「7-11 賣貨便賣場網址」
+  const MYSHIP_URL = "https://myship.7-11.com.tw/general/detail/GM2605189506557";
+
   const SUMMARY_SHEET = "總團務狀態";
-  const CUSTOMER_SHEET = "客人團務";
   const FAQ_SHEET = "FAQ&注意事項";
   const CHANNEL_SHEET = "特典&通路狀態";
   const ORDER_ITEMS_SHEET = "上架商品";
@@ -23,11 +25,11 @@ document.addEventListener("DOMContentLoaded", () => {
     "已收到款項": { bg: "#d5ecc1", text: "#4f8f63" },
     "-": { bg: "#ffe4a2", text: "#856b36" },
     "待官方出貨": { bg: "#fecfc8", text: "#a12524" },
-    "官方已出貨": { bg: "#b399c5", text: "#FFFFFF" },
+    "官方已出貨": { bg: "#d8d8fc", text: "#5b21b6" },
     "已抵達集運": { bg: "#ffe4a2", text: "#856b36" },
     "已申請配送回台": { bg: "#e6cef2", text: "#7b5aa6" },
-    "📦可下單": { bg: "#c1e1f1", text: "#548ac1" },
-    "可下單": { bg: "#c1e1f1", text: "#548ac1" },
+    "📦可下單": { bg: "#c1e1f1", text: "#1d4ed8" },
+    "可下單": { bg: "#c1e1f1", text: "#1d4ed8" },
     "✅CC出貨完畢": { bg: "#fbcaaf", text: "#8d522b" },
     "CC出貨完畢": { bg: "#fbcaaf", text: "#8d522b" },
     "團務完成": { bg: "#d5ecc1", text: "#4f8f63" }
@@ -41,6 +43,226 @@ document.addEventListener("DOMContentLoaded", () => {
     { bg: "#fde7e7", text: "#8b2f2f" }
   ];
 
+  // ================= 會員登入狀態管理（手機號碼 + 密碼） =================
+  let authMode = "login";
+  let currentUser = JSON.parse(localStorage.getItem("cc_member_user") || "null");
+
+  if (currentUser && !currentUser.phone) {
+    localStorage.removeItem("cc_member_user");
+    currentUser = null;
+  }
+
+  window.switchAuthMode = (mode) => {
+    authMode = mode;
+    const isReg = mode === "register";
+    document.getElementById("tab-login").classList.toggle("active", !isReg);
+    document.getElementById("tab-register").classList.toggle("active", isReg);
+    document.getElementById("register-extra").style.display = isReg ? "block" : "none";
+    document.getElementById("auth-name").required = isReg;
+    document.getElementById("auth-email").required = isReg;
+    document.getElementById("auth-submit-btn").textContent = isReg ? "完成註冊並登入" : "登入會員中心";
+    document.getElementById("auth-msg").style.display = "none";
+  };
+
+  document.getElementById("auth-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById("auth-submit-btn");
+    const msgBox = document.getElementById("auth-msg");
+    const phone = document.getElementById("auth-phone").value.trim().replace(/[^\d]/g, "");
+    const password = document.getElementById("auth-password").value.trim();
+    const name = document.getElementById("auth-name").value.trim();
+    const email = document.getElementById("auth-email").value.trim();
+
+    if (!/^09\d{8}$/.test(phone)) {
+      msgBox.textContent = "請輸入正確的 09 開頭 10 碼手機號碼！";
+      msgBox.style.display = "block";
+      return;
+    }
+
+    if (authMode === "register") {
+      if (!name || !password || !phone || !email) {
+        msgBox.textContent = "所有欄位皆為必填喔！請完整填寫。";
+        msgBox.style.display = "block";
+        return;
+      }
+      if (!/^(?=.*[A-Za-z])(?=.*\d).{6,}$/.test(password)) {
+        msgBox.textContent = "密碼需包含「英文字母＋數字」，且至少 6 個字元喔！";
+        msgBox.style.display = "block";
+        return;
+      }
+    }
+
+    btn.disabled = true;
+    btn.textContent = "驗證中...";
+    msgBox.style.display = "none";
+
+    try {
+      const res = await fetch(GAS_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: authMode, phone, password, name, email })
+      });
+      const json = await res.json();
+      if (json.result === "success") {
+        currentUser = {
+          name: json.user.name,
+          phone: json.user.phone,
+          email: json.user.email || "",
+          password
+        };
+        localStorage.setItem("cc_member_user", JSON.stringify(currentUser));
+        sessionStorage.removeItem(`cc_dash_${currentUser.phone}`);
+        enterMemberCenter();
+      } else {
+        msgBox.textContent = json.msg || "操作失敗，請重試";
+        msgBox.style.display = "block";
+      }
+    } catch (err) {
+      msgBox.textContent = "連線失敗，請稍後再試！";
+      msgBox.style.display = "block";
+    } finally {
+      btn.disabled = false;
+      btn.textContent = authMode === "login" ? "登入會員中心" : "完成註冊並登入";
+    }
+  };
+
+  window.logoutMember = () => {
+    localStorage.removeItem("cc_member_user");
+    sessionStorage.clear();
+    currentUser = null;
+    location.reload();
+  };
+
+  function enterMemberCenter() {
+    document.getElementById("auth-screen").style.display = "none";
+    document.getElementById("member-greeting").textContent = `嗨嗨！${currentUser.name} 💖`;
+    document.getElementById("nav-user-badge").textContent = `👤 ${currentUser.name}（${currentUser.phone}）`;
+    loadMemberDashboard(false);
+  }
+
+  window.switchOrderSubTab = (tab) => {
+    document.getElementById("btn-sub-preparing").classList.toggle("active", tab === "preparing");
+    document.getElementById("btn-sub-shipped").classList.toggle("active", tab === "shipped");
+    document.getElementById("preparing-list").style.display = tab === "preparing" ? "block" : "none";
+    document.getElementById("shipped-list").style.display = tab === "shipped" ? "block" : "none";
+  };
+
+  function renderDashboardData(data) {
+    const prepContainer = document.getElementById("preparing-list");
+    const shipContainer = document.getElementById("shipped-list");
+    document.getElementById("count-preparing").textContent = data.preparing.length;
+    document.getElementById("count-shipped").textContent = data.shipped.length;
+
+    prepContainer.innerHTML = data.preparing.length
+      ? data.preparing.map(r => renderOrderDetailCard(r, false)).join("")
+      : '<div class="no-data" style="color:#777;">目前沒有準備中／尚未出貨的訂單喔 🧸</div>';
+
+    shipContainer.innerHTML = data.shipped.length
+      ? data.shipped.map(r => renderOrderDetailCard(r, true)).join("")
+      : '<div class="no-data" style="color:#777;">尚無已出貨歷史紀錄</div>';
+  }
+
+  window.loadMemberDashboard = async (forceRefresh = true) => {
+    if (!currentUser) return;
+    const loading = document.getElementById("dashboard-loading");
+    const prepContainer = document.getElementById("preparing-list");
+    const cacheKey = `cc_dash_${currentUser.phone}`;
+    const cachedRaw = sessionStorage.getItem(cacheKey);
+
+    if (!forceRefresh && cachedRaw) {
+      try {
+        renderDashboardData(JSON.parse(cachedRaw));
+      } catch (e) {}
+    } else {
+      loading.style.display = "block";
+    }
+
+    try {
+      const res = await fetch(GAS_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "getDashboard",
+          phone: currentUser.phone,
+          password: currentUser.password
+        })
+      });
+      const data = await res.json();
+      loading.style.display = "none";
+
+      if (data.result !== "success") {
+        if (!cachedRaw) prepContainer.innerHTML = `<div class="no-data">${data.msg || "讀取失敗，請重新登入"}</div>`;
+        return;
+      }
+
+      sessionStorage.setItem(cacheKey, JSON.stringify(data));
+      renderDashboardData(data);
+    } catch (e) {
+      loading.style.display = "none";
+      if (!cachedRaw) prepContainer.innerHTML = '<div class="no-data">讀取訂單失敗，請點擊重新整理再試一次。</div>';
+    }
+  };
+
+  function renderOrderDetailCard(r, isShipped) {
+    const headerStatusHtml = r.groupStatus
+      ? renderChip(r.groupStatus, "margin:0; box-shadow:0 2px 6px rgba(0,0,0,0.12);")
+      : `<span class="od-status-pill">${isShipped ? "✅CC出貨完畢" : "資料核對中"}</span>`;
+
+    let chipsHtml = "";
+    if (r.payMethod) chipsHtml += renderChip(r.payMethod);
+    if (r.payStatus) chipsHtml += renderChip(r.payStatus);
+
+    let rowsHtml = "";
+    if (r.items && r.items.length > 0) {
+      rowsHtml = r.items.map(it => {
+        const qtyStr = (r.hideQty || it.hideQty) ? "" : ` <b>x${it.qty}</b>`;
+        return `<div class="od-item-row">▪️ ${it.name}${qtyStr}</div>`;
+      }).join("");
+      if (r.sortPref) {
+        rowsHtml += `<div class="od-card-badge">🎁 滿額卡/特典排序：${r.sortPref}</div>`;
+      }
+    } else {
+      rowsHtml = `<div class="small" style="padding:4px 0;">（此筆無網站填單明細，請參考上方對帳與團務狀態）</div>`;
+    }
+
+    let amountFooterHtml = "";
+    if (r.totalAmount || (r.unpaidAmt && r.unpaidAmt > 0)) {
+      const formattedTotal = r.totalAmount
+        ? (isNaN(Number(r.totalAmount)) ? r.totalAmount : `NT$ ${Number(r.totalAmount).toLocaleString("zh-TW")}`)
+        : "";
+      amountFooterHtml = `
+        <div class="od-total-footer">
+          ${formattedTotal ? `<div class="od-total-main">訂單總金額：<span>${formattedTotal}</span></div>` : ""}
+          ${(r.unpaidAmt && r.unpaidAmt > 0) ? `<div class="od-total-unpaid">⚠️ 尚有未付／二補金額：NT$ ${Number(r.unpaidAmt).toLocaleString("zh-TW")}</div>` : ""}
+        </div>
+      `;
+    }
+
+    const itemsBoxHtml = `<div class="od-items-box">${rowsHtml}${amountFooterHtml}</div>`;
+
+    const noteHtml = (r.note && r.note.trim() !== "" && r.note.trim() !== "-")
+      ? `<div class="od-note-box">📝 備註：${r.note.replace(/\n/g, "<br>")}</div>`
+      : "";
+
+    const myshipBtn = (!isShipped && r.canMyshipOrder && MYSHIP_URL && !MYSHIP_URL.includes("請貼上"))
+      ? `<a href="${MYSHIP_URL}" target="_blank" class="button" style="display:block; text-align:center; text-decoration:none; background:#D1606A; margin-top:12px;">🛒 前往賣貨便賣場找自己名字下單</a>`
+      : "";
+
+    return `
+      <div class="order-detail-card">
+        <div class="od-header ${isShipped ? "shipped" : ""}">
+          <span>🛍️ ${r.groupName}</span>
+          ${headerStatusHtml}
+        </div>
+        <div class="od-body">
+          ${chipsHtml ? `<div class="od-chips-row">${chipsHtml}</div>` : ""}
+          ${itemsBoxHtml}
+          ${noteHtml}
+          ${myshipBtn}
+        </div>
+      </div>
+    `;
+  }
+
+  // ================= 原本官網通用函式（完整保留） =================
   function findVal(row, options, fallbackIdx) {
     const keys = Object.keys(row);
     for (let opt of options) {
@@ -50,7 +272,6 @@ document.addEventListener("DOMContentLoaded", () => {
     return row[`col_${fallbackIdx}`] !== undefined && row[`col_${fallbackIdx}`] !== null ? String(row[`col_${fallbackIdx}`]).trim() : "";
   }
 
-  // 🛠️ 重構 Google Sheet 抓取邏輯，確保長文字/非數字 100% 被讀出
   async function fetchSheet(sheetName) {
     const url = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?sheet=${encodeURIComponent(sheetName)}&tqx=out:json`;
     try {
@@ -64,16 +285,9 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!r.c) return obj;
         r.c.forEach((cell, i) => {
           const key = cols[i];
-          if (!cell) {
-            obj[key] = "";
-          } else {
-            // ✅ 強制全面備用判斷：不論 cell 是字串、數字還是物件，皆轉換為原始字串
-            let val = "";
-            if (cell.v !== undefined && cell.v !== null) {
-              val = cell.v;
-            } else if (cell.f !== undefined && cell.f !== null) {
-              val = cell.f;
-            }
+          if (!cell) obj[key] = "";
+          else {
+            let val = (cell.v !== undefined && cell.v !== null) ? cell.v : (cell.f !== undefined && cell.f !== null ? cell.f : "");
             obj[key] = String(val).trim();
           }
         });
@@ -93,36 +307,16 @@ document.addEventListener("DOMContentLoaded", () => {
   menuToggle.onclick = toggleMenu;
   menuOverlay.onclick = toggleMenu;
 
-  function renderChip(text) {
+  function renderChip(text, extraStyle = "") {
     const t = String(text || ""); if (!t.trim()) return "";
     const norm = t.replace(/[^a-zA-Z0-9\u4e00-\u9fa5]/g, "").toLowerCase();
     let color = null;
     for (const [k, v] of Object.entries(CHIP_COLOR_MAP)) {
       if (k.replace(/[^a-zA-Z0-9\u4e00-\u9fa5]/g, "").toLowerCase() === norm) { color = v; break; }
     }
-    return color ? `<span class="chip" style="background:${color.bg}; color:${color.text};">${t}</span>` : `<span class="chip">${t}</span>`;
-  }
-
-  let customerCache = null;
-  async function searchCustomer(name) {
-    const resList = document.getElementById("result-list"); resList.innerHTML = "";
-    if (!name.trim()) return;
-    if (!customerCache) customerCache = await fetchSheet(CUSTOMER_SHEET);
-
-    const matches = customerCache.filter(r => {
-      const cName = findVal(r, ["客人姓名"], 0);
-      const cStatus = findVal(r, ["團務狀態"], 4);
-      return cName === name.trim() && cStatus !== "" && cStatus !== "團務完成";
-    });
-
-    if (!matches.length) { resList.innerHTML = '<div class="no-data">查無已核對之資料，若剛填單請待CC處理。</div>'; return; }
-    let html = `<div class="table-wrapper"><table class="order-table"><thead><tr><th>團務名稱</th><th>付款</th><th>匯款</th><th>狀態</th><th>備註</th></tr></thead><tbody>`;
-    matches.forEach(r => {
-      // ✅ 支援長文字換行渲染
-      const noteText = findVal(r, ["備註"], 5).replace(/\n/g, "<br>");
-      html += `<tr><td>${findVal(r, ["團務名稱"], 1)}</td><td>${renderChip(findVal(r, ["付款方式"], 2))}</td><td>${renderChip(findVal(r, ["匯款狀態"], 3))}</td><td>${renderChip(findVal(r, ["團務狀態"], 4))}</td><td>${noteText}</td></tr>`;
-    });
-    resList.innerHTML = html + "</tbody></table></div>";
+    return color
+      ? `<span class="chip" style="background:${color.bg}; color:${color.text}; ${extraStyle}">${t}</span>`
+      : `<span class="chip" style="${extraStyle}">${t}</span>`;
   }
 
   let summaryLoaded = false;
@@ -243,13 +437,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const img = findVal(p, ["照片網址"], 4);
 
       if (!campaignGroups[cat]) {
-        campaignGroups[cat] = {
-          camp: camp,
-          name: cat,
-          price: price,
-          img: img,
-          variants: []
-        };
+        campaignGroups[cat] = { camp: camp, name: cat, price: price, img: img, variants: [] };
       }
       campaignGroups[cat].variants.push({ name: variant, price: price });
     });
@@ -258,7 +446,6 @@ document.addEventListener("DOMContentLoaded", () => {
       const d = campaignGroups[cat];
       const card = document.createElement("div");
       card.className = "product-card";
-
       card.onclick = () => openProductModal(cat);
       card.innerHTML = `<img src="${d.img || ''}" loading="lazy"><div class="p-category">${cat}</div><div class="p-price">$${d.price}</div><div class="small" style="color:#76a5c2; margin-top:5px;">點擊選款式</div>`;
       container.appendChild(card);
@@ -268,36 +455,24 @@ document.addEventListener("DOMContentLoaded", () => {
   window.openProductModal = (catName) => {
     const d = campaignGroups[catName];
     const snapshot = JSON.parse(JSON.stringify(d));
-
     document.getElementById("detail-img-container").innerHTML = `<img src="${snapshot.img || ''}" style="width:100%; border-radius:15px;">`;
     document.getElementById("detail-title").textContent = snapshot.name;
-
     const defaultPrice = snapshot.variants[0] ? snapshot.variants[0].price : snapshot.price;
     document.getElementById("detail-price").textContent = `$${defaultPrice}`;
     document.getElementById("detail-qty").value = 1;
 
     const sel = document.getElementById("detail-variant-select");
     sel.innerHTML = snapshot.variants.map((v, idx) => `<option value="${idx}">${v.name}</option>`).join("");
-
     sel.onchange = () => {
-      const selectedIndex = sel.value;
-      const selectedPrice = snapshot.variants[selectedIndex].price;
-      document.getElementById("detail-price").textContent = `$${selectedPrice}`;
+      document.getElementById("detail-price").textContent = `$${snapshot.variants[sel.value].price}`;
     };
 
     document.getElementById("add-to-cart-btn").onclick = () => {
-      const selectedIndex = sel.value;
-      const variantObj = snapshot.variants[selectedIndex];
-      const variantName = variantObj.name;
-      const currentPrice = variantObj.price;
+      const variantObj = snapshot.variants[sel.value];
       const qty = parseInt(document.getElementById("detail-qty").value);
-
-      const existing = cart.find(i => i.camp === snapshot.camp && i.cat === snapshot.name && i.variant === variantName);
-      if (existing) {
-        existing.qty += qty;
-      } else {
-        cart.push({ camp: snapshot.camp, cat: snapshot.name, variant: variantName, price: currentPrice, qty });
-      }
+      const existing = cart.find(i => i.camp === snapshot.camp && i.cat === snapshot.name && i.variant === variantObj.name);
+      if (existing) existing.qty += qty;
+      else cart.push({ camp: snapshot.camp, cat: snapshot.name, variant: variantObj.name, price: variantObj.price, qty });
       updateCartUI(); closeProductModal();
     };
     document.getElementById("product-detail-modal").style.display = "block";
@@ -319,17 +494,22 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("cart-total-amount").textContent = total;
   }
   window.removeFromCart = (idx) => { cart.splice(idx, 1); updateCartUI(); };
-  window.toggleCartModal = () => { const m = document.getElementById("cart-modal"); m.style.display = m.style.display === 'block' ? 'none' : 'block'; };
+  window.toggleCartModal = () => {
+    const m = document.getElementById("cart-modal");
+    const willOpen = m.style.display !== "block";
+    m.style.display = willOpen ? "block" : "none";
+    if (willOpen && currentUser) {
+      document.getElementById("checkout-member-badge").textContent = `👤 訂購會員：${currentUser.name}（${currentUser.phone}）`;
+    }
+  };
 
   document.getElementById("order-submit-form").onsubmit = async function(e) {
     e.preventDefault();
     if (!cart.length) return alert("購物車是空的唷！");
+    if (!currentUser) return alert("請先登入會員帳號！");
 
     const checkLine = confirm("⚠️ 【重要提醒】\n\n請問您是否已到官方LINE「綁定手機號碼」？\n\n✅ 已綁定：請點選「確定」送出訂單\n❌ 未綁定：請點選「取消」並先前往綁定");
-
-    if (!checkLine) {
-      return;
-    }
+    if (!checkLine) return;
 
     const submitBtn = e.target.querySelector('button[type="submit"]');
     submitBtn.disabled = true;
@@ -337,28 +517,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const orderData = {
       campaign: "MULTIPLE_CAMPAIGNS",
-      name: document.getElementById("form-order-name").value,
-      lineName: document.getElementById("form-order-line").value,
-      phone: document.getElementById("form-order-phone").value,
-      email: document.getElementById("form-order-email").value,
-      sortPreference: document.getElementById("form-order-sort").value || "無",
+      name: currentUser.name,
+      lineName: document.getElementById("form-order-line").value.trim(),
+      phone: currentUser.phone,
+      email: currentUser.email || "",
+      sortPreference: document.getElementById("form-order-sort").value.trim() || "無",
       total: document.getElementById("cart-total-amount").textContent,
       cartArray: cart
     };
 
     try {
-      await fetch(GAS_URL, {
-        method: "POST",
-        body: JSON.stringify(orderData)
-      });
-
+      await fetch(GAS_URL, { method: "POST", body: JSON.stringify(orderData) });
       alert("訂單已成功送出！🧸\n資料已同步至後台，請前往 LINE 收取自動發送的資訊。");
-
       cart = [];
       updateCartUI();
       toggleCartModal();
       this.reset();
-
+      loadMemberDashboard(true);
     } catch (error) {
       alert("送出失敗，請檢查網路或部署權限設定！");
     } finally {
@@ -377,7 +552,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (sideNav.classList.contains("open")) toggleMenu();
   }
   document.querySelectorAll(".tab-btn").forEach(b => b.onclick = () => switchPage(b.dataset.page));
-  document.getElementById("search-form").onsubmit = (e) => { e.preventDefault(); searchCustomer(document.getElementById("customer-name").value); };
 
   async function initChannelTabVisibility() {
     try {
@@ -386,4 +560,8 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (e) { }
   }
   initChannelTabVisibility();
+
+  if (currentUser) {
+    enterMemberCenter();
+  }
 });
