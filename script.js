@@ -43,13 +43,29 @@ document.addEventListener("DOMContentLoaded", () => {
     { bg: "#fde7e7", text: "#8b2f2f" }
   ];
 
+  function showAuthOverlay() {
+    const authScreen = document.getElementById("auth-screen");
+    if (authScreen) {
+      authScreen.style.setProperty("display", "flex", "important");
+      authScreen.style.setProperty("z-index", "99999", "important");
+    }
+  }
+
+  function hideAuthOverlay() {
+    const authScreen = document.getElementById("auth-screen");
+    if (authScreen) {
+      authScreen.style.setProperty("display", "none", "important");
+    }
+  }
+
   // ================= 會員登入狀態管理（sessionStorage 暫存，不永久存取） =================
   let authMode = "login";
   let currentUser = JSON.parse(sessionStorage.getItem("cc_member_user") || "null");
 
-  if (currentUser && !currentUser.phone) {
+  if (!currentUser || !currentUser.phone || !currentUser.password) {
     sessionStorage.removeItem("cc_member_user");
     currentUser = null;
+    showAuthOverlay();
   }
 
   window.switchAuthMode = (mode) => {
@@ -125,8 +141,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
 
-  window.logoutMember = () => {
+  function performLogout() {
     try {
+      localStorage.removeItem("cc_member_user");
       sessionStorage.clear();
     } catch (e) {}
     currentUser = null;
@@ -144,21 +161,26 @@ document.addEventListener("DOMContentLoaded", () => {
       window.switchAuthMode("login");
     }
 
-    const authScreen = document.getElementById("auth-screen");
-    if (authScreen) {
-      authScreen.style.display = "flex";
-    }
-
     const prepContainer = document.getElementById("preparing-list");
     const shipContainer = document.getElementById("shipped-list");
     if (prepContainer) prepContainer.innerHTML = "";
     if (shipContainer) shipContainer.innerHTML = "";
 
-    window.location.replace(window.location.href.split("#")[0]);
-  };
+    showAuthOverlay();
+  }
+
+  window.logoutMember = performLogout;
+
+  const logoutBtn = document.getElementById("logout-btn") || document.querySelector('button[onclick*="logoutMember"]');
+  if (logoutBtn) {
+    logoutBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      performLogout();
+    });
+  }
 
   function enterMemberCenter() {
-    document.getElementById("auth-screen").style.display = "none";
+    hideAuthOverlay();
     document.getElementById("member-greeting").textContent = `嗨嗨！${currentUser.name} 💖`;
     document.getElementById("nav-user-badge").textContent = `👤 ${currentUser.name}（${currentUser.phone}）`;
     loadMemberDashboard(false);
@@ -187,7 +209,10 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   window.loadMemberDashboard = async (forceRefresh = true) => {
-    if (!currentUser) return;
+    if (!currentUser || !currentUser.phone || !currentUser.password) {
+      performLogout();
+      return;
+    }
     const loading = document.getElementById("dashboard-loading");
     const prepContainer = document.getElementById("preparing-list");
     const cacheKey = `cc_dash_${currentUser.phone}`;
@@ -586,7 +611,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   initChannelTabVisibility();
 
-  if (currentUser) {
+  if (currentUser && currentUser.phone && currentUser.password) {
     enterMemberCenter();
+  } else {
+    showAuthOverlay();
   }
 });
